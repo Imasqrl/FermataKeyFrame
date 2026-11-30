@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Fermata KeyFrame">
+  <title>Fermata KeyFrame</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Fermata KeyFrame home">
+        <span class="brand-icon" aria-hidden="true">♫</span>
+        <span>Fermata <span class="brand-light">KeyFrame</span><small>MUSIC PRACTICE STUDIO</small></span>
+      </a>
+      <span class="prototype-tag"><span></span> EARLY PROTOTYPE</span>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> YOUR PRACTICE SPACE</div>
+          <h1>See the music.<br><em>Stay in the moment.</em></h1>
+          <p>Practice with a sheet music video or an MP3. Follow the score or an estimated chord progression at your own pace.</p>
+        </div>
+        <div class="intro-note"><span>✦</span> A little more focus,<br>one measure at a time.</div>
+      </div>
+
+      <section id="installHint" class="install-hint" hidden aria-label="iPad app setup">
+        <div><strong id="installTitle">Install on your iPad</strong><p id="installInstructions">In Safari, tap Share, then Add to Home Screen. Open the new icon once while online to prepare offline access.</p></div>
+        <span id="offlineStatus" role="status">Preparing offline access…</span>
+      </section>
+
+      <div class="workspace">
+        <section class="player-card" aria-label="Score player">
+          <div class="card-heading">
+            <div><span class="section-number">01</span><h2>Your score</h2></div>
+            <span class="live-label"><span></span> SYNCED TO PLAYBACK</span>
+          </div>
+          <div class="score-stage" id="scoreStage">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-art" aria-hidden="true"><span>♪</span><span>♫</span><span>♩</span></div>
+              <h3>A clear view starts here</h3>
+              <p>Choose a sheet music video or an MP3.<br>Your file stays on this device.</p>
+              <label class="button button-primary upload-button" for="videoFile" tabindex="0" role="button">Choose a file <span aria-hidden="true">↗</span></label>
+              <span class="file-hint">MP3, MP4, MOV, or another browser-supported video</span>
+            </div>
+            <canvas id="scoreCanvas" hidden aria-label="Cropped sheet music from the video"></canvas>
+            <div class="audio-stage" id="audioStage" hidden>
+              <div class="audio-eyebrow">ESTIMATED CHORD PROGRESSION</div>
+              <p id="audioHint">Analyzing your audio…</p>
+              <div class="chord-display">
+                <div><small>PREVIOUS</small><span id="previousChord">—</span></div>
+                <div class="current-chord"><small>NOW PLAYING</small><span id="currentChord">—</span></div>
+                <div><small>UP NEXT</small><span id="nextChord">—</span></div>
+              </div>
+              <p class="audio-disclaimer">Estimates can be wrong. Review and correct the chord notes.</p>
+            </div>
+          </div>
+          <div class="transport">
+            <div class="timeline-row">
+              <span id="currentTime">0:00</span>
+              <input id="seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="Seek through media" disabled>
+              <span id="duration">0:00</span>
+            </div>
+            <div class="transport-row">
+              <div class="playback-buttons">
+                <button id="rewind" class="icon-button rewind" type="button" aria-label="Rewind 10 seconds" disabled><span aria-hidden="true">↶</span><small>10</small></button>
+                <button id="play" class="play-button" type="button" aria-label="Play" disabled><span aria-hidden="true">▶</span></button>
+                <span class="play-help">PLAY / PAUSE</span>
+              </div>
+              <div class="playback-settings">
+                <label for="speed">SPEED</label>
+                <select id="speed" disabled>
+                  <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+                  <option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+                </select>
+                <button id="saveFrame" class="text-button" type="button" disabled>Save frame ↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="source-area">
+            <div class="source-title"><span>SOURCE FILE</span><label for="videoFile" tabindex="0" role="button">Choose another ↗</label></div>
+            <video id="video" playsinline preload="metadata"></video>
+            <p id="fileName">No file selected</p>
+            <label class="song-title-label" for="songTitle">SONG TITLE</label>
+            <input id="songTitle" class="song-title-input" type="text" maxlength="160" placeholder="Enter a song title" disabled>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="side-card crop-card" id="cropCard">
+            <div class="side-heading"><span class="section-number">02</span><h2>Frame your music</h2><span class="side-icon">⌗</span></div>
+            <p>Trim away everything except the score. Adjust the edges while the video is paused or playing.</p>
+            <div class="crop-controls">
+              <label>Left <output id="leftOutput">0%</output><input id="left" type="range" min="0" max="90" value="0" disabled></label>
+              <label>Right <output id="rightOutput">0%</output><input id="right" type="range" min="0" max="90" value="0" disabled></label>
+              <label>Top <output id="topOutput">0%</output><input id="top" type="range" min="0" max="90" value="0" disabled></label>
+              <label>Bottom <output id="bottomOutput">0%</output><input id="bottom" type="range" min="0" max="90" value="0" disabled></label>
+            </div>
+            <button id="resetCrop" class="subtle-button" type="button" disabled>Reset frame <span>↺</span></button>
+          </section>
+
+          <section class="side-card cues-card">
+            <div class="side-heading"><span class="section-number">03</span><h2>Chord notes</h2><span class="side-icon">♩</span></div>
+            <p>Add or correct a chord label at the current playback time. Tap a saved note to jump back.</p>
+            <form id="cueForm">
+              <label class="field-label" for="chord">CHORD AT <span id="cueTime">0:00</span></label>
+              <div class="input-row"><input id="chord" type="text" maxlength="40" placeholder="e.g. C, Am7, G/B" disabled><button id="addCue" type="submit" disabled aria-label="Add chord">+</button></div>
+            </form>
+            <div id="cueList" class="cue-list"><div class="cue-empty">Your chord notes will appear here.</div></div>
+          </section>
+
+          <section class="side-card analyzer-card">
+            <div class="side-heading"><span class="section-number">04</span><h2>Chord analyzer</h2><span class="side-icon">≋</span></div>
+            <p>Chord labels in order of appearance. MP3 results are estimates; video chords must be added manually.</p>
+            <div id="chordBreakdown" aria-live="polite"><div class="cue-empty">Recognized or added chords will appear here.</div></div>
+          </section>
+
+          <section class="side-card project-card">
+            <div class="side-heading"><span class="section-number">05</span><h2>Keep your work</h2><span class="side-icon">↗</span></div>
+            <p>Save your title, frame and chord notes as a project. Reopen it later and choose the same file again.</p>
+            <div class="project-actions"><button id="exportProject" class="subtle-button" type="button" disabled>Save project ↓</button><label class="subtle-button" for="projectFile" tabindex="0" role="button">Open project ↑</label></div>
+          </section>
+        </aside>
+      </div>
+      <div class="footnote"><span>✦</span> Video notation is shown as an image. MP3 chord estimates are experimental; neither mode creates editable music notation yet. Use files you have permission to use.</div>
+    </main>
+    <footer><span>Made for the joy of playing.</span><span>FERMATA KEYFRAME · PROTOTYPE</span></footer>
+  </div>
+  <input id="videoFile" type="file" accept="audio/mpeg,.mp3,video/*,.mp4,.mov,.m4v,.webm" hidden>
+  <input id="projectFile" type="file" accept=".json,application/json" hidden>
+  <script type="module" src="app.mjs"></script>
+  <script type="module" src="pwa.mjs"></script>
+</body>
+</html>
