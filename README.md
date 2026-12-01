@@ -1,0 +1,1 @@
+v 0.1 = Fermata KeyFrame is a piano practice tool for playing back songs at varying speeds, noting the chords and allowing pause and rewind to work on specific sections. It is based on screen recordings, but the plan is to grow it with capabilities that make it more useful with time. For instance the scrolling sheet music is currently pretty small and could use more real estate.
