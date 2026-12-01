@@ -14,6 +14,12 @@ if (isIpad || isStandalone) {
 
 if (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") {
   if ("serviceWorker" in navigator && window.isSecureContext) {
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) document.getElementById("updateNotice").hidden = false;
+      hadController = true;
+    });
+    document.getElementById("refreshApp").addEventListener("click", () => location.reload());
     navigator.serviceWorker.register("./service-worker.js").then(async () => {
       let timeout;
       try {
