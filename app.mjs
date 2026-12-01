@@ -8,6 +8,10 @@ let pendingProject = null, frameRequest = null, dirty = false;
 let currentKind = null, analysisWorker = null, generation = 0;
 
 function message(text = "") { $("status").textContent = text; }
+function analysisStatus(text) {
+  $("audioHint").textContent = text;
+  $("analysisStatus").textContent = text;
+}
 function setEnabled(enabled) {
   for (const id of ["seek", "rewind", "play", "speed", "chord", "addCue", "exportProject", "songTitle"]) $(id).disabled = !enabled;
   for (const id of ["saveFrame", "resetCrop", ...edges]) $(id).disabled = !enabled || currentKind !== "video";
@@ -95,10 +99,10 @@ function stopAnalysis() {
   analysisWorker = null;
 }
 async function analyzeAudio(file, token) {
-  const maxBytes = 30 * 1024 * 1024;
+  const maxMB = currentKind === "video" ? 100 : 30;
+  const maxBytes = maxMB * 1024 * 1024;
   if (file.size > maxBytes || video.duration > 600) {
-    $("audioHint").textContent = "Automatic analysis is limited to 30 MB and 10 minutes. Add chord notes manually.";
-    message("File exceeds the prototype's analysis limit; playback and manual chord notes are still available.");
+    analysisStatus(`Automatic analysis is limited to ${maxMB} MB and 10 minutes. Add chord notes manually.`);
     return;
   }
   $("chord").disabled = true; $("addCue").disabled = true; $("exportProject").disabled = true;
@@ -106,12 +110,12 @@ async function analyzeAudio(file, token) {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error("Audio decoding is not supported in this browser.");
-    $("audioHint").textContent = "Decoding audio…";
+    analysisStatus("Decoding audio…");
     audioContext = new AudioContextClass();
     const bytes = await file.arrayBuffer();
     const decoded = await audioContext.decodeAudioData(bytes);
     if (token !== generation) return;
-    $("audioHint").textContent = "Preparing chord analysis…";
+    analysisStatus("Preparing chord analysis…");
     await new Promise(resolve => setTimeout(resolve, 0));
     if (token !== generation) return;
     const samples = new Float32Array(decoded.length);
@@ -125,25 +129,25 @@ async function analyzeAudio(file, token) {
     worker.onmessage = event => {
       if (token !== generation) return;
       if (event.data.error) {
-        message(`Could not analyze MP3: ${event.data.error} Add chord notes manually.`);
-        $("audioHint").textContent = "Analysis failed. Add chord notes manually.";
+        message(`Could not analyze audio: ${event.data.error} Add chord notes manually.`);
+        analysisStatus("Analysis failed. Add chord notes manually.");
         $("chord").disabled = false; $("addCue").disabled = false; $("exportProject").disabled = false;
         worker.terminate(); analysisWorker = null;
       } else if (event.data.cues) {
         cues = event.data.cues; dirty = dirty || cues.length > 0;
-        $("audioHint").textContent = cues.every(cue => cue.label === "N.C.")
+        analysisStatus(cues.every(cue => cue.label === "N.C.")
           ? "No pitched chords detected. Add chord notes manually."
-          : "Basic major and minor chord estimates, updated every two seconds.";
+          : "Basic major and minor chord estimates, sampled every two seconds.");
         $("chord").disabled = false; $("addCue").disabled = false; $("exportProject").disabled = false;
         renderCues(); worker.terminate(); analysisWorker = null;
       } else {
-        $("audioHint").textContent = `Analyzing chords… ${Math.round(event.data.progress * 100)}%`;
+        analysisStatus(`Analyzing chords… ${Math.round(event.data.progress * 100)}%`);
       }
     };
     worker.onerror = event => {
       if (token !== generation) return;
-      message(`Could not analyze MP3: ${event.message || "worker error"}. Add chord notes manually.`);
-      $("audioHint").textContent = "Analysis failed. Add chord notes manually.";
+      message(`Could not analyze audio: ${event.message || "worker error"}. Add chord notes manually.`);
+      analysisStatus("Analysis failed. Add chord notes manually.");
       $("chord").disabled = false; $("addCue").disabled = false; $("exportProject").disabled = false;
       worker.terminate(); analysisWorker = null;
     };
@@ -153,8 +157,8 @@ async function analyzeAudio(file, token) {
     if (analysisWorker) analysisWorker.terminate();
     analysisWorker = null;
     $("chord").disabled = false; $("addCue").disabled = false; $("exportProject").disabled = false;
-    $("audioHint").textContent = "Analysis failed. Add chord notes manually.";
-    message(`Could not analyze MP3: ${error.message}. Add chord notes manually.`);
+    analysisStatus("Could not decode audio for analysis. The file may have no audio or this browser may not support its format. Add chord notes manually.");
+    message(`Could not analyze audio: ${error.message}. Add chord notes manually.`);
   } finally {
     if (audioContext) await audioContext.close();
   }
@@ -186,6 +190,7 @@ $("videoFile").addEventListener("change", event => {
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   resetVideoState(); currentFile = file; currentKind = audio ? "audio" : "video";
   crop = { ...DEFAULT_CROP }; cues = []; dirty = false; updateCropControls(); renderCues();
+  analysisStatus("Waiting for the recording…");
   objectUrl = URL.createObjectURL(file);
   video.src = objectUrl; video.load();
   $("fileName").textContent = file.name;
@@ -203,8 +208,8 @@ video.addEventListener("loadedmetadata", () => {
   setEnabled(true);
   if (pendingProject) {
     applyProject(pendingProject); pendingProject = null;
-    if (currentKind === "audio") $("audioHint").textContent = "Restored chord notes from your project.";
-  } else if (currentKind === "audio") {
+    analysisStatus("Restored chord notes from your project.");
+  } else {
     void analyzeAudio(currentFile, generation);
   }
   updateTime(); drawFrame();
@@ -224,6 +229,7 @@ video.addEventListener("pause", () => {
 video.addEventListener("error", () => {
   stopAnalysis();
   resetVideoState(); currentFile = null;
+  analysisStatus("Choose a recording to analyze its audio.");
   message("This file could not be opened. Try an MP3 or video format supported by your browser.");
 });
 $("play").addEventListener("click", async () => {
@@ -273,7 +279,7 @@ $("projectFile").addEventListener("change", async event => {
     stopAnalysis();
     if (currentFile && matches(currentFile, project) && !video.error && Number.isFinite(video.duration)) {
       applyProject(project); pendingProject = null; setEnabled(true);
-      if (currentKind === "audio") $("audioHint").textContent = "Restored chord notes from your project.";
+      analysisStatus("Restored chord notes from your project.");
       message("Project loaded.");
     } else {
       pendingProject = project;
@@ -281,6 +287,7 @@ $("projectFile").addEventListener("change", async event => {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = null; currentFile = null;
       crop = { ...DEFAULT_CROP }; cues = []; dirty = false; updateCropControls(); renderCues(); resetVideoState();
+      analysisStatus("Choose the matching recording to restore chord notes.");
       message(`Project loaded. Choose the matching file: ${project.videoName}`);
     }
   } catch (error) { message(`Could not open project: ${error.message}`); }

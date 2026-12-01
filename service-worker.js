@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `fermata-keyframe:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v-05c9028c1b818506`;
+const CACHE_NAME = `${CACHE_PREFIX}v-layout-video-chords-1`;
 const ASSETS = [
   "./", "./index.html", "./style.css", "./app.mjs", "./logic.mjs",
   "./audio-analysis.mjs", "./audio-worker.mjs", "./pwa.mjs", "./manifest.webmanifest",
