@@ -42,9 +42,21 @@
       </section>
 
       <div class="workspace">
+        <section class="side-card crop-card" id="cropCard">
+          <div class="side-heading"><span class="section-number">01</span><h2>Frame your music</h2><span class="side-icon">⌗</span></div>
+          <div class="crop-row">
+            <div class="crop-controls">
+              <label>Left <output id="leftOutput">0%</output><input id="left" type="range" min="0" max="90" value="0" disabled></label>
+              <label>Right <output id="rightOutput">0%</output><input id="right" type="range" min="0" max="90" value="0" disabled></label>
+              <label>Top <output id="topOutput">0%</output><input id="top" type="range" min="0" max="90" value="0" disabled></label>
+              <label>Bottom <output id="bottomOutput">0%</output><input id="bottom" type="range" min="0" max="90" value="0" disabled></label>
+            </div>
+            <button id="resetCrop" class="subtle-button" type="button" disabled>Reset frame <span>↺</span></button>
+          </div>
+        </section>
         <section class="player-card" aria-label="Score player">
           <div class="card-heading">
-            <div><span class="section-number">01</span><h2>Your score</h2></div>
+            <div><span class="section-number">02</span><h2>Your score</h2></div>
             <span class="live-label"><span></span> SYNCED TO PLAYBACK</span>
           </div>
           <div class="score-stage" id="scoreStage">
@@ -100,18 +112,6 @@
         </section>
 
         <aside class="sidebar">
-          <section class="side-card crop-card" id="cropCard">
-            <div class="side-heading"><span class="section-number">02</span><h2>Frame your music</h2><span class="side-icon">⌗</span></div>
-            <p>Trim away everything except the score. Adjust the edges while the video is paused or playing.</p>
-            <div class="crop-controls">
-              <label>Left <output id="leftOutput">0%</output><input id="left" type="range" min="0" max="90" value="0" disabled></label>
-              <label>Right <output id="rightOutput">0%</output><input id="right" type="range" min="0" max="90" value="0" disabled></label>
-              <label>Top <output id="topOutput">0%</output><input id="top" type="range" min="0" max="90" value="0" disabled></label>
-              <label>Bottom <output id="bottomOutput">0%</output><input id="bottom" type="range" min="0" max="90" value="0" disabled></label>
-            </div>
-            <button id="resetCrop" class="subtle-button" type="button" disabled>Reset frame <span>↺</span></button>
-          </section>
-
           <section class="side-card cues-card">
             <div class="side-heading"><span class="section-number">03</span><h2>Chord notes</h2><span class="side-icon">♩</span></div>
             <p>Add or correct a chord label at the current playback time. Tap a saved note to jump back.</p>
@@ -132,7 +132,14 @@
           <section class="side-card project-card">
             <div class="side-heading"><span class="section-number">05</span><h2>Keep your work</h2><span class="side-icon">↗</span></div>
             <p>Save your title, frame and chord notes as a project. Reopen it later and choose the same file again.</p>
-            <div class="project-actions"><button id="exportProject" class="subtle-button" type="button" disabled>Save project ↓</button><label class="subtle-button" for="projectFile" tabindex="0" role="button">Open project ↑</label></div>
+            <div class="project-actions"><button id="exportProject" class="subtle-button" type="button" disabled>Save project ↓</button><label class="subtle-button" for="projectFile" tabindex="0" role="button">Open project ↑</label><button id="clearProject" class="subtle-button" type="button" hidden>Clear selected project</button></div>
+            <p id="projectStatus" role="status" aria-live="polite"></p>
+          </section>
+          <section class="side-card playlist-card">
+            <div class="side-heading"><span class="section-number">06</span><h2>Recent playlist</h2><span class="side-icon">♫</span></div>
+            <p>Up to five recordings are copied to this device for quick access. Device storage may be cleared by your browser.</p>
+            <div id="playlistStatus" role="status" aria-live="polite"></div>
+            <div id="playlist"><div class="cue-empty">Recently opened recordings will appear here.</div></div>
           </section>
         </aside>
       </div>
