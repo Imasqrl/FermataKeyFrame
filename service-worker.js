@@ -1,14 +1,18 @@
 const CACHE_PREFIX = `fermata-keyframe:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v-layout-video-chords-1`;
+const CACHE_NAME = `${CACHE_PREFIX}v-playlist-1`;
 const ASSETS = [
   "./", "./index.html", "./style.css", "./app.mjs", "./logic.mjs",
-  "./audio-analysis.mjs", "./audio-worker.mjs", "./pwa.mjs", "./manifest.webmanifest",
+  "./audio-analysis.mjs", "./audio-worker.mjs", "./playlist.mjs", "./pwa.mjs", "./manifest.webmanifest",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"
 ];
 const ASSET_URLS = new Set(ASSETS.map(asset => new URL(asset, self.registration.scope).href));
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(ASSETS.map(asset => new Request(asset, { cache: "reload" })));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {

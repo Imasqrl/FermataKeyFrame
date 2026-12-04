@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Playlist tests</title>
+<pre id="result">Running…</pre>
+<script type="module">
+  const testDatabase = `fermata-playlist-test-${Date.now()}-${Math.random()}`;
+  const originalOpen = indexedDB.open;
+  indexedDB.open = function (name, version) {
+    return originalOpen.call(this, name === "fermata-keyframe-playlist" ? testDatabase : name, version);
+  };
+  const result = document.getElementById("result");
+  function assert(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+  try {
+    const playlist = await import("../playlist.mjs");
+    for (let i = 1; i <= 6; i++) {
+      await playlist.saveRecording(new File([`recording ${i}`], `song${i}.mp3`, { type: "audio/mpeg", lastModified: i }));
+    }
+    let entries = await playlist.listRecordings();
+    assert(entries.map(entry => entry.name).join(",") === "song6.mp3,song5.mp3,song4.mp3,song3.mp3,song2.mp3",
+      "The playlist must retain only the five most recent recordings.");
+    const reopened = playlist.recordingFile(entries[2]);
+    assert(await reopened.text() === "recording 4", "A reopened recording must retain its contents.");
+    await playlist.saveRecording(reopened);
+    entries = await playlist.listRecordings();
+    assert(entries.length === 5 && entries[0].name === "song4.mp3", "Reopening moves a recording to the front without duplicating it.");
+    await playlist.removeRecording(entries[0].id);
+    entries = await playlist.listRecordings();
+    assert(entries.length === 4 && !entries.some(entry => entry.name === "song4.mp3"), "Removing a recording deletes its copy.");
+    result.textContent = "PASS";
+  } catch (error) {
+    result.textContent = `FAIL: ${error.message}`;
+    console.error(error);
+  } finally {
+    indexedDB.open = originalOpen;
+    indexedDB.deleteDatabase(testDatabase);
+  }
+</script>
